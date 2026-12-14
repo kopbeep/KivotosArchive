@@ -7,7 +7,6 @@ const characters = [];
 const elements = {
     badge: document.getElementById("database-badge"),
     statusLabel: document.getElementById("database-status-label"),
-    count: document.getElementById("database-count"),
     message: document.getElementById("database-message"),
 
     placeholder: document.getElementById("preview-placeholder"),
@@ -32,6 +31,34 @@ function setDatabaseStatus(state, label, message) {
     elements.badge.dataset.state = state;
     elements.statusLabel.textContent = label;
     elements.message.textContent = message;
+    elements.message.hidden = state === "success";   // โหลดสำเร็จ = ซ่อนข้อความ ให้เห็นแถบไอคอน
+}
+
+// แถบไอคอนนักเรียนวิ่ง 2 แถวสวนทางกัน (สุ่มลำดับทุกครั้งที่เปิดหน้า แบ่งครึ่งให้แต่ละแถว)
+const MARQUEE_PX_PER_SEC = 40;   // ความเร็วการวิ่ง (พิกเซลต่อวินาที) ยิ่งมากยิ่งเร็ว
+function buildMarquee(list) {
+    const icons = list.map(c => c.images?.icon).filter(Boolean);
+    for (let i = icons.length - 1; i > 0; i--) {   // สลับลำดับ (Fisher–Yates)
+        const j = Math.floor(Math.random() * (i + 1));
+        [icons[i], icons[j]] = [icons[j], icons[i]];
+    }
+    const rows = [icons.filter((_, i) => i % 2 === 0), icons.filter((_, i) => i % 2 === 1)];
+    rows.forEach((paths, r) => {
+        const row = document.getElementById("marquee-row-" + (r + 1));
+        if (!row || !paths.length) return;
+        const frag = document.createDocumentFragment();
+        for (let k = 0; k < 2; k++) {              // ซ้ำชุดเดิม 2 รอบ เพื่อให้วนต่อกันเนียน
+            paths.forEach(p => {
+                const img = new Image();
+                img.src = getImagePath(p); img.alt = ""; img.decoding = "async"; img.draggable = false;
+                frag.appendChild(img);
+            });
+        }
+        row.appendChild(frag);
+        const pitch = parseFloat(getComputedStyle(row.parentElement).getPropertyValue("--ic-size")) +
+                      parseFloat(getComputedStyle(row.parentElement).getPropertyValue("--ic-gap"));
+        row.style.setProperty("--dur", (paths.length * pitch / MARQUEE_PX_PER_SEC).toFixed(1) + "s");
+    });
 }
 
 // Convert a database image path into a website path
@@ -159,7 +186,7 @@ async function loadDatabase() {
 
         characters.push(...data.characters);
 
-        elements.count.textContent = characters.length;
+        buildMarquee(characters);
 
         setDatabaseStatus(
             "success",
@@ -173,8 +200,6 @@ async function loadDatabase() {
 
     } catch (error) {
         console.error("Database loading error:", error);
-
-        elements.count.textContent = "0";
 
         setDatabaseStatus(
             "error",

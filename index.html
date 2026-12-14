@@ -42,10 +42,13 @@
                 </div>
             </div>
 
-            <div class="database-summary">
-                <strong id="database-count">—</strong>
-                <span>Characters Loaded</span>
-                <p id="database-message" role="status">
+            <!-- แถบไอคอนนักเรียนวิ่งสวนทางกัน 2 แถว (สร้างโดย script.js หลังโหลดฐานข้อมูล) -->
+            <div class="icon-marquee">
+                <div class="marquee-viewport" aria-hidden="true">
+                    <div class="marquee-row" id="marquee-row-1"></div>
+                    <div class="marquee-row" id="marquee-row-2"></div>
+                </div>
+                <p class="marquee-note" id="database-message" role="status">
                     กำลังอ่านข้อมูลตัวละคร...
                 </p>
             </div>
@@ -103,7 +106,7 @@
         <section class="games" id="games">
 
             <a href="character-reveal.html" class="game-card">
-                <h3>🎭 Character Reveal</h3>
+                <h3>🖼️ Character Reveal</h3>
                 <p>เปิดแผ่นป้ายทายภาพตัวละคร</p>
                 <span class="game-status" data-state="ready"><i class="status-dot" aria-hidden="true"></i>พร้อมเล่น</span>
             </a>
@@ -117,6 +120,12 @@
             <div class="game-card">
                 <h3>🔍 Who's the Impostor?</h3>
                 <p>ค้นหาคนที่ไม่เข้าพวก</p>
+                <span class="game-status" data-state="soon"><i class="status-dot" aria-hidden="true"></i>Coming Soon</span>
+            </div>
+
+            <div class="game-card">
+                <h3>🗣️ Who's Said It?</h3>
+                <p>ใครเป็นคนพูดประโยคนี้</p>
                 <span class="game-status" data-state="soon"><i class="status-dot" aria-hidden="true"></i>Coming Soon</span>
             </div>
 
