@@ -138,15 +138,16 @@ main { width: min(1040px, calc(100% - 32px)); margin: 0 auto; padding: 36px 0 12
 
 /* ---------- การ์ดเกม ---------- */
 .games { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; scroll-margin-top: 20px; }
-a.game-card, .game-card { position: relative; display: block; padding: 24px 18px 20px; color: inherit; text-decoration: none; cursor: pointer; overflow: hidden; transition: transform .22s, border-color .22s, box-shadow .22s; }
+a.game-card, .game-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; container-type: inline-size; padding: 24px 18px 20px; color: inherit; text-decoration: none; cursor: pointer; overflow: hidden; transition: transform .22s, border-color .22s, box-shadow .22s; }
 .game-card::before {
   content: ''; position: absolute; width: 180px; height: 180px; right: -60px; top: -70px; border-radius: 50%;
   background: radial-gradient(circle, rgba(190, 165, 255, .35), transparent 70%); opacity: .6; transition: opacity .22s, transform .22s;
 }
 .game-card:hover { transform: translateY(-5px); border-color: rgba(255, 255, 255, .55); box-shadow: 0 26px 60px rgba(120, 90, 220, .35), inset 0 1px 0 rgba(255, 255, 255, .2); }
 .game-card:hover::before { opacity: 1; transform: scale(1.25); }
-.game-card h3 { position: relative; margin: 0 0 8px; font-size: 18px; line-height: 1.3; color: #fff; }
-.game-card p { position: relative; margin: 0 0 16px; color: #cfc9ea; font-size: 13px; }
+/* ชื่อเกมอยู่บรรทัดเดียวเสมอ: ย่อตามความกว้างการ์ด (สูงสุด 18px) · คำอธิบายยืดเต็มที่ว่าง ป้ายสถานะจึงเรียงเสมอกันทุกใบ */
+.game-card h3 { position: relative; margin: 0 0 8px; font-size: clamp(13px, 7.4cqw, 18px); line-height: 1.3; color: #fff; white-space: nowrap; }
+.game-card p { position: relative; flex: 1 1 auto; margin: 0 0 16px; color: #cfc9ea; font-size: 13px; }
 .game-card span {
   position: relative; display: inline-flex; align-items: center; gap: 9px; padding: 5px 14px; border-radius: 999px;
   background: rgba(255, 255, 255, .1); border: 1px solid var(--glass-line); color: var(--accent); font-size: 12px; font-weight: 500;
@@ -154,6 +155,7 @@ a.game-card, .game-card { position: relative; display: block; padding: 24px 18px
 /* ป้ายสถานะ: พร้อมเล่น = เขียว กระพริบทั้งป้าย (ตัวหนังสือ+จุดไฟ) แบบเดียวกับป้าย "แนะนำ" ในหน้า Character Reveal (keyframes เดียวกัน 1.2 วิ)
    ตั้งใจให้กระพริบเสมอ แม้เครื่องเปิด "ลดการเคลื่อนไหว" (ใช้ !important ชนะกฎ * { animation: none } ด้านล่าง)
    Coming Soon = เหลืองอำพันนิ่ง */
+.game-card .game-status { height: 30px; line-height: 1; }   /* ความสูงเท่ากันทุกใบ (ฟอนต์ไทย/อังกฤษสูงไม่เท่ากัน) */
 .game-status .status-dot { background: var(--gold); color: var(--gold); }
 .game-status[data-state="ready"] { color: #c9f5dd; border-color: rgba(123, 224, 176, .45); background: rgba(123, 224, 176, .1); }
 .game-status[data-state="ready"] .status-dot { background: var(--green); color: var(--green); }
