@@ -131,6 +131,8 @@ main { width: min(1040px, calc(100% - 32px)); margin: 0 auto; padding: 36px 0 12
 /* ปุ่ม "สุ่ม": ย่อตามส่วนนี้ และกระพริบเหมือนป้าย "แนะนำ" ในหน้า Character Reveal (keyframes เดียวกัน 1.2 วิ)
    ตั้งใจให้กระพริบเสมอ แม้เครื่องเปิด "ลดการเคลื่อนไหว" (ใช้ id + !important ชนะกฎ * { animation: none } ด้านล่าง)
    ตอนเลื่อนเมาส์/โฟกัส หยุดกระพริบเพื่อให้กดง่าย */
+/* ข้อความใต้ตารางข้อมูล: บอกว่าล็อกไว้ทั้งวัน (สุ่มได้วันละครั้ง) */
+.daily-note { flex: none; margin: 8px 0 0; color: var(--muted); font-size: 13px; text-align: right; }
 #random-character-button { margin-top: 29px; padding: 13px 51px; font-size: 26px; font-weight: 700; letter-spacing: .08em; }
 #random-character-button:not(:disabled) { animation: randomBlink 1.2s ease-in-out infinite !important; }
 #random-character-button:hover:not(:disabled), #random-character-button:focus-visible { animation: none !important; opacity: 1; }

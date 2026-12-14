@@ -23,7 +23,8 @@ const elements = {
     age: document.getElementById("preview-age"),
     height: document.getElementById("preview-height"),
 
-    randomButton: document.getElementById("random-character-button")
+    randomButton: document.getElementById("random-character-button"),
+    dailyNote: document.getElementById("daily-note")
 };
 
 // Update database status
@@ -152,11 +153,71 @@ function showRandomCharacter() {
     showCharacter(character);
     if (window.SFX) SFX.play("sparkle");
 
-    // สุ่มได้ครั้งเดียว: ซ่อนปุ่มหลังได้นักเรียนคนแรก
-    // (ไม่บันทึกสถานะไว้ที่ใด จึงรีเซ็ตเองเมื่อเข้าหน้านี้ใหม่หรือรีเฟรช)
+    // สุ่มได้วันละครั้ง: จดนักเรียนที่ได้ + วันที่ไว้ ซ่อนปุ่มจนกว่าจะขึ้นวันใหม่
+    saveDaily(character);
+    lockRandom();
+}
+
+/* ---------- นักเรียนประจำวัน: ล็อกทั้งวัน แล้วสุ่มใหม่ได้เมื่อขึ้นวันใหม่ ----------
+   จดลง localStorage ของเบราว์เซอร์ { date: "YYYY-MM-DD", id } วันนับตามนาฬิกาเครื่องผู้เล่น (เที่ยงคืนเวลาท้องถิ่น)
+   เป็นข้อมูลในเบราว์เซอร์เครื่องนี้ จึงไม่ตามไปเครื่องอื่น และหายถ้าล้างข้อมูลเว็บไซต์ */
+const DAILY_KEY = "dailyStudent";
+
+function todayKey() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+
+function saveDaily(character) {
+    try {
+        localStorage.setItem(DAILY_KEY, JSON.stringify({ date: todayKey(), id: character.id }));
+    } catch (e) { /* จดไม่ได้ = ล็อกได้แค่ในหน้านี้จนกว่าจะรีเฟรช */ }
+}
+
+// คืนนักเรียนที่ล็อกไว้ของวันนี้ (ไม่มี/คนละวัน/ไม่พบในฐานข้อมูล = null)
+function loadDaily() {
+    try {
+        const d = JSON.parse(localStorage.getItem(DAILY_KEY));
+        if (d && d.date === todayKey()) return characters.find(c => c.id === d.id) || null;
+    } catch (e) { /* อ่านไม่ได้ = ถือว่ายังไม่ได้สุ่ม */ }
+    return null;
+}
+
+function lockRandom() {
     elements.randomButton.hidden = true;
     elements.randomButton.disabled = true;
+    elements.dailyNote.hidden = false;
 }
+
+// ขึ้นวันใหม่: กลับไปหน้า "??" พร้อมปุ่มสุ่ม
+function unlockRandom() {
+    elements.placeholder.hidden = false;
+    elements.intro.hidden = false;
+    elements.details.hidden = true;
+    elements.previewPortrait.hidden = true;
+    elements.imageFallback.hidden = true;
+    elements.dailyNote.hidden = true;
+    elements.randomButton.hidden = false;
+    elements.randomButton.disabled = characters.length === 0;
+}
+
+// เช็กว่าข้ามวันหรือยัง (เรียกตอนเที่ยงคืน และตอนกลับมาที่แท็บ เผื่อเครื่องหลับจนตั้งเวลาไม่ทำงาน)
+let shownDay = todayKey();
+function checkNewDay() {
+    if (characters.length === 0 || todayKey() === shownDay) return;
+    shownDay = todayKey();
+    const saved = loadDaily();
+    if (saved) { showCharacter(saved); lockRandom(); } else unlockRandom();
+}
+
+function scheduleMidnightCheck() {
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+    setTimeout(() => { checkNewDay(); scheduleMidnightCheck(); }, next - now);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkNewDay(); });
+scheduleMidnightCheck();
 
 // Load the database
 async function loadDatabase() {
@@ -194,9 +255,14 @@ async function loadDatabase() {
             "โหลดข้อมูลตัวละครเรียบร้อยแล้ว"
         );
 
-        elements.randomButton.disabled = false;
-
-        // ไม่สุ่มอัตโนมัติ — รอให้ผู้ใช้กดปุ่มเอง (หน้าจอจะแสดง ?? ไว้ก่อน)
+        // วันนี้สุ่มไปแล้ว → แสดงคนเดิมทันที (ปุ่มซ่อน) · ยังไม่เคยสุ่มวันนี้ → รอให้ผู้ใช้กดปุ่มเอง (แสดง ?? ไว้ก่อน)
+        const saved = loadDaily();
+        if (saved) {
+            showCharacter(saved);
+            lockRandom();
+        } else {
+            elements.randomButton.disabled = false;
+        }
 
     } catch (error) {
         console.error("Database loading error:", error);
