@@ -533,6 +533,22 @@
   $('#info-close').onclick = () => setInfo(false);
   el.histBtn.onclick = () => setHist(!histOpen);
 
+  /* ---------- โหมดมืด / โหมดธรรมดา ----------
+     สลับ html[data-scheme="dark"] (ตั้งตั้งแต่ <head> กันจอวาบสว่างตอนโหลด) · จำค่าที่เลือกไว้ใน localStorage
+     ปุ่มเขียนชื่อโหมดที่จะ "สลับไป" ไม่ใช่โหมดปัจจุบัน */
+  const THEME_KEY = 'characterRevealTheme';
+  const themeBtn = $('#theme-toggle');
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  function setScheme(dark, remember) {
+    document.documentElement.dataset.scheme = dark ? 'dark' : 'light';
+    themeBtn.textContent = dark ? 'โหมดธรรมดา' : 'โหมดมืด';
+    themeBtn.setAttribute('aria-pressed', String(dark));
+    if (themeMeta) themeMeta.content = dark ? '#0a1020' : '#e8effb';
+    if (remember) { try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) { /* จำข้ามหน้าไม่ได้ ก็สลับได้ตามปกติ */ } }
+  }
+  setScheme(document.documentElement.dataset.scheme === 'dark', false);
+  themeBtn.onclick = () => { SFX.play('select'); setScheme(document.documentElement.dataset.scheme !== 'dark', true); };
+
   /* ---------- ล้างความคืบหน้า (เฉพาะโหมดที่กำลังเล่น) ---------- */
   el.histReset.onclick = async () => {
     if (!mode) return;

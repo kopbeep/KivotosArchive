@@ -127,6 +127,37 @@ body[data-theme="frost"]::after {
 }
 @keyframes drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(14px, -18px, 0); } }
 
+/* ---- FROST · โหมดมืด (html[data-scheme="dark"]) ----
+   โครงพื้นหลังเดิมครบ (แสงมุม · โบเก้ลอย · เมืองจาง) เปลี่ยนแค่สีเป็นกรมท่าเกือบดำ */
+html[data-scheme="dark"] [data-theme="frost"] {
+  --scheme: dark;
+  --bg: #070b16; --text: #e6ecfa; --muted: #9aa8c8; --accent: #8fb4ff; --focus: #8fb4ff;
+  --gold: #f0b95a; --green: #5fd6a4; --red: #ff8fa0; --blue: #8fb4ff;
+  --surface: rgba(18, 26, 50, .78); --line: rgba(143, 180, 255, .24);
+  --glass: rgba(255, 255, 255, .08); --glass-line: rgba(255, 255, 255, .2);
+  --nav-on: #e6ecfa; --nav-on-ink: #10182e;
+}
+html[data-scheme="dark"]:has(body[data-theme="frost"]) { --bg: #070b16; color-scheme: dark; }
+html[data-scheme="dark"]:has(body[data-theme="frost"])::before {
+  background:
+    radial-gradient(55% 40% at 12% 6%, rgba(90, 120, 200, .30), transparent 70%),
+    radial-gradient(45% 45% at 92% 92%, rgba(45, 75, 145, .45), transparent 70%),
+    linear-gradient(180deg, #04060d 0%, #080d1b 60%, #0e1730 100%);
+}
+html[data-scheme="dark"] body[data-theme="frost"]::before {
+  background:
+    radial-gradient(circle at 14% 72%, rgba(120, 150, 225, .20) 0 38px, transparent 39px),
+    radial-gradient(circle at 86% 24%, rgba(120, 150, 225, .16) 0 58px, transparent 59px),
+    radial-gradient(circle at 70% 82%, rgba(70, 105, 185, .26) 0 30px, transparent 31px),
+    radial-gradient(circle at 30% 18%, rgba(70, 105, 185, .22) 0 24px, transparent 25px),
+    radial-gradient(circle at 52% 58%, rgba(120, 150, 225, .14) 0 18px, transparent 19px);
+}
+html[data-scheme="dark"] body[data-theme="frost"]::after {
+  opacity: .5;
+  background: linear-gradient(180deg, #25386a, #131f40);
+}
+html[data-scheme="dark"] [data-theme="frost"] .back-link, html[data-scheme="dark"] [data-theme="frost"] .sfx-toggle { box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+
 /* =====================================================================
    ธีม AMBER · Order Up
    ===================================================================== */
