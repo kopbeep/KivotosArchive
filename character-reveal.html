@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8effb">
+  <title>Character Reveal | Kivotos Archive</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="character-reveal.css">
+  <link rel="stylesheet" href="danger-dialog.css">
+  <script src="reveal-data.js"></script>
+  <script src="sfx.js" defer></script>
+  <script src="danger-dialog.js" defer></script>
+  <script src="character-reveal.js" defer></script>
+</head>
+<body data-theme="frost">
+
+  <header class="topbar">
+    <a class="back-link" href="index.html">← กลับหน้าแรก</a>
+  </header>
+
+  <!-- 1. เลือกโหมด -->
+  <section class="screen center-col" id="screen-mode">
+    <p class="eyebrow"><i class="star" aria-hidden="true"></i>KIVOTOS ARCHIVE</p>
+    <h1 class="title">Character <span>Reveal</span></h1>
+    <p class="sub">เปิดแผ่นป้ายทีละแผ่น แล้วทายว่าเป็นนักเรียนคนไหน</p>
+    <div class="stack">
+      <button class="btn btn-green" type="button" data-mode="normal"><b>โหมดง่าย</b></button>
+      <button class="btn btn-gold" type="button" data-mode="challenge"><b>โหมดท้าทาย</b><span class="rec">แนะนำ</span></button>
+    </div>
+  </section>
+
+  <!-- 2. หน้าเล่นเกม -->
+  <section class="screen" id="screen-play" hidden>
+    <header class="bar">
+      <div class="bar-left"><button class="info-btn" type="button" id="info-toggle" aria-expanded="false" aria-controls="info-panel">รายละเอียด</button></div>
+      <div class="score" id="score" data-level="high" role="status" aria-live="polite">100/100</div>
+      <div class="bar-right"><button class="btn btn-red btn-sm" type="button" id="give-up">ยอมแพ้(เฉลย)</button></div>
+    </header>
+
+    <div class="board-wrap">
+      <div class="board" id="board">
+        <img id="img-main" alt="โจทย์ทายตัวละคร">
+        <img id="img-full" alt="" hidden>
+        <div class="grid" id="grid" aria-label="แผ่นป้าย"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="answer-row" id="guess-row">
+        <div class="combo">
+          <input id="guess" type="text" placeholder="พิมพ์ชื่อนักเรียน" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+          <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+        </div>
+        <button class="btn btn-blue" type="button" id="guess-btn">ทาย</button>
+      </div>
+
+      <div class="result-row" id="result-row" hidden>
+        <p class="result-text" id="result-text"></p>
+        <button class="btn btn-gold" type="button" id="skip">ข้าม</button>
+        <button class="btn btn-green" type="button" id="to-summary" hidden>ดูคะแนน</button>
+        <button class="btn btn-gold" type="button" id="again-play" hidden>เล่นต่อ</button>
+      </div>
+      <p class="hint" id="hint" role="status"></p>
+    </div>
+  </section>
+
+  <!-- 3. หน้าจบเกม -->
+  <section class="screen center-col" id="screen-end" hidden>
+    <div class="stack">
+      <div class="box" id="end-score" data-level="high">คะแนน 0/100</div>
+      <button class="btn btn-gold" type="button" id="again">เล่นต่อ</button>
+      <a class="btn btn-red" href="index.html">กลับหน้าแรก</a>
+    </div>
+    <p class="note" id="end-note" role="status" hidden></p>
+  </section>
+
+  <!-- ยืนยันก่อนเปิดแผ่นป้าย / ยอมแพ้ -->
+  <dialog id="confirm">
+    <p class="dlg-title" id="dlg-title">ยืนยันเปิดแผ่นป้าย</p>
+    <p class="dlg-sub" id="dlg-sub"></p>
+    <div class="dlg-actions">
+      <button class="btn btn-green" type="button" id="dlg-ok">ยืนยัน</button>
+      <button class="btn btn-red" type="button" id="dlg-no">ยกเลิก</button>
+    </div>
+  </dialog>
+
+  <!-- คะแนนหมด: บังคับจบเกม ปิดเองไม่ได้ ต้องเลือกกลับหน้าแรกหรือเริ่มใหม่ -->
+  <dialog id="gameover" aria-labelledby="go-title">
+    <p class="dlg-title go-title" id="go-title">จบเกม</p>
+    <p class="go-answer" id="go-answer"></p>
+    <p class="dlg-sub" id="go-sub">คะแนนเหลือ 0/100</p>
+    <div class="dlg-actions">
+      <a class="btn btn-red" href="index.html">กลับหน้าแรก</a>
+      <button class="btn btn-green" type="button" id="go-restart">เริ่มใหม่</button>
+    </div>
+  </dialog>
+
+  <!-- ประวัติการเล่น: ปุ่มเล็กมุมขวาล่าง กดแล้วแท็บเลื่อนเข้ามาจากขอบขวา (ดันกระดานให้เลี่ยง ไม่ทับภาพโจทย์) -->
+  <button class="hist-toggle" type="button" id="hist-toggle" aria-expanded="false" aria-controls="hist-panel" hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7.5V12l3 2"/>
+    </svg>
+    <span>ประวัติ</span>
+    <span class="hist-count" id="hist-count" hidden>0</span>
+  </button>
+
+  <aside class="hist-panel" id="hist-panel" aria-label="ประวัติการเล่น" inert>
+    <header class="hist-head">
+      <div>
+        <p class="hist-title">ประวัติการเล่น</p>
+        <p class="hist-sub" id="hist-sub"></p>
+      </div>
+      <button class="hist-close" type="button" id="hist-close" aria-label="ปิดประวัติ">×</button>
+    </header>
+    <p class="hist-empty" id="hist-empty">ยังไม่มีประวัติ<br>เล่นจบข้อแรกแล้วจะมาแสดงที่นี่</p>
+    <ol class="hist-list" id="hist-list" tabindex="0" aria-label="รายการข้อที่เล่นแล้ว"></ol>
+    <button class="hist-reset" type="button" id="hist-reset">ล้างความคืบหน้า</button>
+  </aside>
+
+  <aside class="hist-panel info-panel" id="info-panel" aria-label="รายละเอียด" inert>
+    <header class="hist-head"><p class="hist-title">รายละเอียด</p><button class="hist-close" type="button" id="info-close" aria-label="ปิดรายละเอียด">×</button></header>
+    <div class="info-body">
+      <h3>1. จำนวนโจทย์</h3>
+      <p id="info-count"></p>
+      <p>กด “เล่นต่อ” แล้วจะไม่เจอโจทย์ที่เคยเล่นไปแล้ว เพราะเกมจดโจทย์ทุกข้อไว้ตั้งแต่ตอนที่โจทย์ขึ้นหน้าจอ (ไม่ว่าจะทายถูก ยอมแพ้ หรือข้าม) แล้วสุ่มต่อจากข้อที่ยังไม่เคยออกเท่านั้น เล่นครบทุกข้อของโหมดนี้แล้วจะไม่มีข้อให้เล่นต่อ จนกว่าจะล้างความคืบหน้า</p>
+      <h3>2. การหักคะแนน (เริ่มข้อละ 100)</h3>
+      <h4>เปิดแผ่นป้าย</h4>
+      <ul><li>แผ่นแรกฟรี</li><li>แผ่นต่อไปหักแผ่นละ 5</li><li>เมื่อเหลือ 50 หรือน้อยกว่า จะหักน้อยลง โดยเฉลี่ยคะแนนที่เหลือกับแผ่นที่ยังปิดอยู่ เปิดแผ่นสุดท้ายจะเหลือ 0</li></ul>
+      <h4>ตอบผิด</h4>
+      <ul><li>ครั้งที่ 1 หัก 5, ครั้งที่ 2 หัก 10, ครั้งที่ 3 หัก 15 เพิ่มครั้งละ 5</li><li>เริ่มนับใหม่ทุกข้อ</li></ul>
+      <h4>จบข้อ</h4>
+      <ul><li>ยอมแพ้ได้ 0 คะแนน</li><li>คะแนนหมดจะจบเกมทันที</li></ul>
+      <h3>3. ระบบความคืบหน้า</h3>
+      <ul>
+        <li>เกมจดความคืบหน้าให้เองอัตโนมัติ แยกกันระหว่างโหมดง่ายกับโหมดท้าทาย</li>
+        <li>สิ่งที่จดไว้: โจทย์ที่ออกแล้ว เลขข้อ และประวัติคะแนนแต่ละข้อ รวมถึงข้อที่เล่นค้างอยู่ (แผ่นที่เปิดแล้ว คะแนนที่เหลือ ชื่อที่ทายไปแล้ว)</li>
+        <li>ปิดหน้าเว็บหรือกลับหน้าแรก แล้วกลับมาเลือกโหมดเดิม จะได้เล่นข้อที่ค้างไว้ต่อ และเลขข้อต่อจากเดิม</li>
+        <li>ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้ จึงไม่ตามไปเครื่องหรือเบราว์เซอร์อื่น และหายถ้าล้างข้อมูลเว็บไซต์</li>
+        <li>อยากเริ่มใหม่: กดปุ่ม “ประวัติ” มุมขวาล่าง แล้วกด “ล้างความคืบหน้า” ท้ายแท็บ จะล้างเฉพาะโหมดที่กำลังเล่น และโจทย์ที่เคยออกอาจกลับมาซ้ำได้</li>
+      </ul>
+    </div>
+  </aside>
+</body>
+</html>

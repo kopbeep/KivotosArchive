@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blue Archive Mini Games</title>
+    <meta name="theme-color" content="#1a1a48">
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="dusk">
+
+    <header class="topbar">
+        <a class="brand" href="index.html"><i class="star" aria-hidden="true"></i><span>Kivotos Archive</span></a>
+    </header>
+
+    <section class="hero">
+        <p class="hero-eyebrow">KIVOTOS ARCHIVE · A little place for Blue Archive fans</p>
+        <h1 class="hero-title"><span class="hero-small">Welcome,</span><em>Sensei!</em></h1>
+        <p class="hero-sub">เลือกเกมที่ต้องการเล่นได้เลย</p>
+        <div class="skyline" aria-hidden="true"></div>
+    </section>
+
+    <div class="ground">
+    <main>
+        <!-- DATABASE STATUS -->
+        <section class="database-panel">
+            <div class="database-heading">
+                <div>
+                    <p class="eyebrow">SYSTEM CHECK</p>
+                    <h2>Character Database</h2>
+                    <p>ระบบฐานข้อมูลตัวละคร Blue Archive</p>
+                </div>
+
+                <div class="database-badge" id="database-badge"
+                     data-state="loading">
+                    <span class="status-dot"></span>
+                    <span id="database-status-label">
+                        กำลังเชื่อมต่อ
+                    </span>
+                </div>
+            </div>
+
+            <div class="database-summary">
+                <strong id="database-count">—</strong>
+                <span>Characters Loaded</span>
+                <p id="database-message" role="status">
+                    กำลังอ่านข้อมูลตัวละคร...
+                </p>
+            </div>
+
+            <div class="character-preview">
+                <div class="preview-image-wrap">
+                    <!-- ก่อนสุ่ม: แสดง ?? -->
+                    <div id="preview-placeholder" class="preview-placeholder">??</div>
+
+                    <img id="preview-portrait"
+                         alt="Character Portrait"
+                         hidden>
+
+                    <div id="preview-image-fallback" hidden>
+                        รอโหลดภาพตัวอย่าง
+                    </div>
+                </div>
+
+                <div class="preview-info">
+                    <!-- ข้อความก่อนสุ่ม -->
+                    <div id="preview-intro" class="preview-intro">
+                        <h3>สุ่มนักเรียนประจำวัน</h3>
+                        <p>นักเรียนคนไหนจะมาหาคุณ?</p>
+                    </div>
+
+                    <!-- ข้อมูลนักเรียน (แสดงหลังสุ่ม) -->
+                    <div id="preview-details" class="preview-details" hidden>
+                        <div class="preview-name-row">
+                            <img id="preview-icon"
+                                 alt="Character Icon"
+                                 hidden>
+
+                            <div>
+                                <h3 id="preview-name-th">ยังไม่มีข้อมูล</h3>
+                                <p id="preview-name-en">Waiting for database...</p>
+                            </div>
+                        </div>
+
+                        <dl class="preview-facts">
+                            <div><dt>โรงเรียน</dt><dd id="preview-school">—</dd></div>
+                            <div><dt>ชมรม</dt><dd id="preview-club">—</dd></div>
+                            <div><dt>อายุ</dt><dd id="preview-age">—</dd></div>
+                            <div><dt>ส่วนสูง</dt><dd id="preview-height">—</dd></div>
+                        </dl>
+                    </div>
+
+                    <button id="random-character-button" disabled>
+                        สุ่ม
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- GAME LIST -->
+        <section class="games" id="games">
+
+            <a href="character-reveal.html" class="game-card">
+                <h3>🎭 Character Reveal</h3>
+                <p>เปิดแผ่นป้ายทายภาพตัวละคร</p>
+                <span class="game-status" data-state="ready"><i class="status-dot" aria-hidden="true"></i>พร้อมเล่น</span>
+            </a>
+
+           <a href="order-up.html" class="game-card">
+    <h3>📋 Order Up!</h3>
+    <p>เรียงลำดับข้อมูลตัวละคร</p>
+    <span class="game-status" data-state="ready"><i class="status-dot" aria-hidden="true"></i>พร้อมเล่น</span>
+</a>
+
+            <div class="game-card">
+                <h3>🔍 Who's the Impostor?</h3>
+                <p>ค้นหาคนที่ไม่เข้าพวก</p>
+                <span class="game-status" data-state="soon"><i class="status-dot" aria-hidden="true"></i>Coming Soon</span>
+            </div>
+
+        </section>
+    </main>
+
+    <footer>
+        <i class="star" aria-hidden="true"></i> Blue Archive Fan Project
+    </footer>
+    </div>
+
+    <script src="sfx.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

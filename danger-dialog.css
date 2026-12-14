@@ -1,0 +1,80 @@
+/* =====================================================================
+   กล่องคำเตือนอันตราย · โทนแดงกุหลาบ–ดำ (ใช้ร่วมกันหลายหน้า)
+   สร้างและเปิดโดย danger-dialog.js → dangerConfirm({ ... })
+   ใช้ selector dialog.danger-dialog เพื่อให้ชนะ dialog เดิมของแต่ละธีมเสมอ
+
+   ปรับล่าสุด: ย่อกล่องลง ~18% และใช้แดงที่อ่อน/หม่นลง ไม่แสบตา
+   สีหลักทั้งหมดรวมอยู่ที่ตัวแปรด้านล่าง แก้ที่นี่ที่เดียวได้เลย
+   ===================================================================== */
+
+dialog.danger-dialog {
+  --dd-line: #c8626d;          /* สีขอบ / เส้นหลัก */
+  --dd-text: #ee8e97;          /* ชื่อเรื่อง / ไอคอน */
+  --dd-rgb: 200, 98, 109;      /* ค่า RGB ของสีหลัก ใช้ทำความโปร่งใส */
+
+  position: fixed; inset: 0; margin: auto;                       /* กลางหน้าจอเสมอ */
+  width: min(360px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; overflow: hidden auto;
+  border: 2px solid var(--dd-line); border-radius: 16px;
+  color: #fbeff0; text-align: center; font-family: var(--font-ui, 'Prompt', Tahoma, sans-serif);
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(var(--dd-rgb), .18), transparent 62%),
+    linear-gradient(180deg, #1d0e11, #0b0506);
+  box-shadow: 0 0 0 1px #000, 0 0 0 5px rgba(var(--dd-rgb), .12), 0 0 36px rgba(var(--dd-rgb), .22), 0 28px 70px rgba(0, 0, 0, .8);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+dialog.danger-dialog::backdrop {
+  background: radial-gradient(circle at 50% 45%, rgba(86, 22, 32, .4), rgba(0, 0, 0, .82));
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+dialog.danger-dialog[open] { animation: dd-in .22s ease-out; }
+@keyframes dd-in { from { opacity: 0; transform: scale(.92); } }
+
+/* แถบเตือนเฉียงแดง–ดำ ด้านบน */
+.dd-tape {
+  height: 10px; border-bottom: 2px solid var(--dd-line);
+  background: repeating-linear-gradient(-45deg, #a8454f 0 10px, #140708 10px 20px);
+}
+.dd-inner { padding: 20px 22px 22px; }
+
+.dd-badge { display: block; width: 54px; height: 54px; margin: 0 auto 6px; color: var(--dd-text); animation: dd-glow 1.8s ease-in-out infinite; }
+@keyframes dd-glow {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(var(--dd-rgb), .45)); }
+  50%      { filter: drop-shadow(0 0 10px rgba(var(--dd-rgb), .75)); }
+}
+.dd-title {
+  margin: 0; color: var(--dd-text); font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: .02em;
+  text-shadow: 0 0 14px rgba(var(--dd-rgb), .35);
+}
+.dd-lead { margin: 8px 0 12px; color: #fff; font-size: 16px; font-weight: 600; line-height: 1.45; text-wrap: balance; }
+.dd-warn {
+  margin: 0; padding: 10px 12px; border: 1px solid rgba(var(--dd-rgb), .45); border-radius: 10px;
+  background: rgba(var(--dd-rgb), .11); color: #f4d2d5; font-size: 14px; font-weight: 600; line-height: 1.55; text-wrap: balance;
+}
+.dd-note { margin: 10px 0 0; color: #c2a0a5; font-size: 12px; line-height: 1.6; }
+.dd-note:empty { display: none; }
+
+.dd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.dd-btn {
+  min-height: 42px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: transform .15s, filter .15s;
+}
+.dd-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.dd-btn:active { transform: translateY(1px); }
+.dd-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.dd-cancel { border: 1px solid #6a3239; background: #201013; color: #fbe6e8; }
+.dd-ok {
+  border: 1px solid #e0919a; color: #fff;
+  background: linear-gradient(180deg, #d4606c, #a23442);
+  box-shadow: 0 6px 16px rgba(var(--dd-rgb), .28), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+
+@media (max-width: 420px) {
+  .dd-inner { padding: 18px 16px 20px; }
+  .dd-title { font-size: 24px; }
+  .dd-lead { font-size: 15px; }
+  .dd-warn { font-size: 13px; }
+  .dd-actions { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.danger-dialog[open], .dd-badge { animation: none !important; }
+}

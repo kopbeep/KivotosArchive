@@ -1,0 +1,34 @@
+{
+  "records": [
+    {
+      "sourceIndex": 101,
+      "status": "quarantined_pending_confirmation",
+      "reason": "ชื่อภาษาไทยซ้ำกับระเบียน 100 และค่าข้อมูลพื้นฐาน/ชมรม/ชั้นปี/อายุ/วันเกิด/ส่วนสูง/ข้อมูลต่อสู้เหมือนระเบียน 100 ทุกช่อง แต่ชื่ออังกฤษเป็น 'Kayama Reijo'. ระเบียน 105 ก็เป็น Kayama Reijo แต่มีค่าข้อมูลแตกต่างกันอย่างชัดเจน",
+      "comparison": {
+        "duplicateProfileOfSourceIndex": 100,
+        "sameThaiNameAsSourceIndex": 100,
+        "sameEnglishNameAsSourceIndex": 105,
+        "sourceIndex105ThaiName": "คายามะ เรย์โจว"
+      },
+      "sourceValues": {
+        "thaiName": "อาเคชิโระ รูมิ",
+        "englishName": "Kayama Reijo",
+        "school": "โรงเรียนมัธยมซานไห่จิง",
+        "club": "ย่านการค้าเทพเต่าดำ",
+        "year": "3",
+        "age": "17",
+        "birthday": "5 มี.ค",
+        "height": "168",
+        "attackType": "ระเบิด",
+        "armorType": "หนัก",
+        "position": "Healer",
+        "weapon": "SMG",
+        "unitType": "STRIKER",
+        "acceptedThai": "",
+        "acceptedEnglish": ""
+      },
+      "rawText": "- ชื่อภาษาไทย: อาเคชิโระ รูมิ\n- ชื่อภาษาอังกฤษ: Kayama Reijo\n- รหัสตัวละคร: (เว้นไว้ให้ระบบกำหนด)\n\n\n# ส่วนที่ 2 — ข้อมูลพื้นฐาน\n\n- โรงเรียน: โรงเรียนมัธยมซานไห่จิง\n- ชมรม: ย่านการค้าเทพเต่าดำ\n- ชั้นปี: 3\n- อายุ: 17\n- วันเกิด: 5 มี.ค\n- ส่วนสูง: 168\n\n\n# ส่วนที่ 3 — ข้อมูลด้านการต่อสู้\n\n- ประเภทการโจมตี : ระเบิด\n- ประเภทเกราะ : หนัก\n- ตำแหน่ง : Healer\n- อาวุธ: SMG\n- ประเภท: STRIKER\n\n\n# ส่วนที่ 4 — ชื่อสำหรับระบบตรวจคำตอบ\n\n- ชื่อไทยที่ยอมรับ:\n- ชื่ออังกฤษที่ยอมรับ:\n\n\n\n\n\n========================================\n102\n========================================\n\n\n\n\n# ส่วนที่ 1 — ข้อมูลประจำตัว",
+      "excludedFromPrimaryDatabase": true
+    }
+  ]
+}

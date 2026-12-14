@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17120f">
+  <title>Order Up! | Kivotos Archive</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="order-up.css">
+  <link rel="stylesheet" href="history.css">
+  <link rel="stylesheet" href="danger-dialog.css">
+  <script src="sfx.js" defer></script>
+  <script src="danger-dialog.js" defer></script>
+  <script src="order-up.js" defer></script>
+</head>
+<body data-theme="amber">
+  <header class="topbar">
+    <a class="back-link" href="index.html">← กลับหน้าแรก</a>
+  </header>
+
+  <main class="main-content">
+    <button class="info-btn" type="button" id="info-toggle" aria-expanded="false" aria-controls="info-panel">รายละเอียด</button>
+    <!-- SCOREBOARD (กลางจอบนสุด) -->
+    <div class="scoreboard" id="scoreboard" aria-live="polite">
+      <div class="score-label">SCORE</div>
+      <div class="score-value"><span id="score-current">0</span><span class="score-max">/10</span></div>
+      <div class="round-indicator">โจทย์ที่ <span id="round-current">1</span>/2</div>
+    </div>
+
+    <div class="page-title" aria-label="Order Up">ORDER <span>UP!</span></div>
+
+    <div id="play-area">
+      <section class="question-section" aria-live="polite">
+        <h1 id="question-title">กำลังสุ่มโจทย์...</h1>
+        <p id="question-description">จัดเรียงตัวละครทั้ง 5 คนให้ถูกต้อง</p>
+      </section>
+
+      <section class="game-section" aria-label="เกมเรียงลำดับตัวละคร">
+        <div class="slots-viewport">
+          <div class="slots-grid" id="slots-grid" aria-label="ช่องจัดลำดับตัวละคร">
+            <div class="loading-state">กำลังเตรียมเกม...</div>
+          </div>
+        </div>
+
+        <div class="tray-section" id="tray-section">
+          <div class="tray-title">ตัวละคร</div>
+          <div class="character-tray" id="character-tray" aria-label="ตัวละครที่สุ่มได้">
+            <div class="loading-state">กำลังโหลดตัวละคร...</div>
+          </div>
+        </div>
+
+        <div class="action-area">
+          <button class="game-button" type="button" id="game-button" disabled>ตรวจคำตอบ</button>
+        </div>
+        <p class="error-message" id="error-message" role="alert" hidden></p>
+      </section>
+    </div>
+
+    <!-- สรุปคะแนน -->
+    <section class="summary" id="summary" hidden aria-live="polite">
+      <p class="summary-eyebrow">GAME COMPLETE</p>
+      <h2 class="summary-title">สรุปคะแนน</h2>
+      <div class="summary-score"><span id="summary-score">0</span><span class="summary-max">/10</span></div>
+      <p class="summary-message" id="summary-message"></p>
+      <div class="summary-actions">
+        <button class="game-button" type="button" id="restart-button">เล่นต่อ</button>
+        <a class="game-button game-button-ghost" href="index.html">กลับหน้าแรก</a>
+      </div>
+    </section>
+  </main>
+  <button class="hist-toggle" type="button" id="hist-toggle" aria-expanded="false" aria-controls="hist-panel">ประวัติ <span class="hist-count" id="hist-count" hidden>0</span></button>
+  <aside class="hist-panel" id="hist-panel" aria-label="ประวัติการเล่น" inert>
+    <header class="hist-head"><div><p class="hist-title">ประวัติการเล่น</p><p class="hist-sub" id="hist-sub"></p></div><button class="hist-close" type="button" id="hist-close" aria-label="ปิดประวัติ">×</button></header>
+    <div class="hist-sum">คะแนนรวม<b id="hist-total">0/0</b></div>
+    <p class="hist-empty" id="hist-empty">ยังไม่มีประวัติ<br>เล่นจบรอบแรกแล้วจะมาแสดงที่นี่</p>
+    <ol class="hist-list" id="hist-list" tabindex="0"></ol>
+    <button class="hist-reset" type="button" id="hist-reset">ล้างความคืบหน้า</button>
+  </aside>
+
+  <aside class="hist-panel info-panel" id="info-panel" aria-label="รายละเอียด" inert>
+    <header class="hist-head"><p class="hist-title">รายละเอียด</p><button class="hist-close" type="button" id="info-close" aria-label="ปิดรายละเอียด">×</button></header>
+    <div class="info-body">
+      <h3>1. โจทย์ไม่ซ้ำ</h3>
+      <p>กด “เล่นต่อ” แล้วจะไม่เจอตัวละครที่เคยออกไปแล้ว เพราะเกมจดรายชื่อไว้ตั้งแต่ตอนที่โจทย์ขึ้นหน้าจอ (ไม่ว่าจะตรวจคำตอบแล้วหรือยัง) แล้วสุ่มจากคนที่ยังไม่เคยออกเท่านั้น โดยนับแยกกันระหว่างอายุกับส่วนสูง ถ้าคนที่เหลือไม่พอ จะไม่มีเกมให้เล่นต่อ จนกว่าจะล้างความคืบหน้า</p>
+      <h3>2. กติกาและการให้คะแนน (เต็ม 10)</h3>
+      <h4>วิธีเล่น</h4>
+      <ul>
+        <li>1 เกมมี 2 รอบ: เรียงอายุ แล้วเรียงส่วนสูง รอบละ 5 ตัวละคร</li>
+        <li>เรียงจากน้อยไปมาก ช่อง 1 คือค่าน้อยที่สุด</li>
+        <li>ลากไอคอนจากถาดไปวางในช่อง (หรือกดไอคอนแล้วกดช่อง) ลากสลับที่กันระหว่างช่องได้</li>
+        <li>วางครบ 5 ช่องแล้วกด “ตรวจคำตอบ” ตรวจได้ครั้งเดียวต่อรอบ</li>
+      </ul>
+      <h4>วิธีตรวจ</h4>
+      <ul>
+        <li>ไล่จากช่อง 1 ไป 5 ช่องจะถูกเมื่อค่าไม่น้อยกว่า “ช่องที่ถูกล่าสุด” ช่องที่ผิดจะไม่ถูกนำมาเทียบต่อ</li>
+        <li>ถ้าช่อง 1 ผิด ช่อง 2 จะเป็นจุดอ้างอิงแทน (นับว่าถูก)</li>
+        <li>ค่าเท่ากันถือว่าถูก สลับที่กันได้</li>
+      </ul>
+      <h4>คะแนน</h4>
+      <ul><li>ถูกช่องละ 1 คะแนน รอบละเต็ม 5</li><li>ไม่หักคะแนนและไม่จำกัดเวลา</li></ul>
+      <h3>3. ระบบความคืบหน้า</h3>
+      <ul>
+        <li>เกมจดความคืบหน้าให้เองอัตโนมัติ</li>
+        <li>สิ่งที่จดไว้: ตัวละครที่ออกแล้ว ประวัติคะแนนแต่ละเกม และเกมที่เล่นค้างอยู่ (รอบที่เท่าไหร่ คะแนนสะสม ตัวละครและช่องที่วางไว้)</li>
+        <li>ปิดหน้าเว็บหรือกลับหน้าแรก แล้วกลับมา จะได้เล่นต่อจากรอบที่ค้างไว้ ด้วยตัวละครชุดเดิม</li>
+        <li>ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้ จึงไม่ตามไปเครื่องหรือเบราว์เซอร์อื่น และหายถ้าล้างข้อมูลเว็บไซต์</li>
+        <li>อยากเริ่มใหม่: กดปุ่ม “ประวัติ” มุมขวาล่าง แล้วกด “ล้างความคืบหน้า” ท้ายแท็บ ตัวละครที่เคยออกอาจกลับมาซ้ำได้</li>
+      </ul>
+    </div>
+  </aside>
+</body>
+</html>

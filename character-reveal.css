@@ -1,0 +1,289 @@
+/* =====================================================================
+   Character Reveal · ธีม FROST (กระจกฝ้าสว่างโปร่ง)
+   ปุ่ม: กระจกเงาเหลี่ยมมนมีประกายกวาด · กรอบ: ขอบขาวหนา + แสงฟ้าเรือง · เอฟเฟกต์: โบเก้ลอย
+   (ตัวแปรสี/พื้นหลัง/เมนูบนอยู่ใน theme.css)
+   ===================================================================== */
+
+.screen { width: min(1200px, calc(100% - 32px)); margin: 0 auto; padding: 0 0 48px; }
+.center-col { display: flex; flex-direction: column; align-items: center; padding-top: 9vh; text-align: center; }
+
+.eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 14px; color: var(--accent); font: 600 12px var(--font-num); letter-spacing: 4px; }
+.eyebrow .star { width: 14px; height: 14px; }
+.title { margin: 0; font: 500 clamp(40px, 7vw, 68px)/1.02 var(--font-script); letter-spacing: .01em; color: var(--text); }
+.title span { font-style: italic; font-weight: 600; color: var(--accent); }
+.sub { margin: 14px 0 36px; color: var(--muted); }
+
+/* ปุ่ม: กระจกเงา ย้อมสีตามชนิด (--c) · เลื่อนเมาส์แล้วมีแสงกวาดผ่าน */
+.btn {
+  --c: #fff;
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 52px; padding: 0 24px;
+  border: 1px solid rgba(255, 255, 255, .95); border-radius: 16px;
+  color: #1b2a4e; font-weight: 600; font-size: 18px; line-height: 1.25; text-decoration: none; cursor: pointer;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, #fff), color-mix(in srgb, var(--c) 52%, #fff));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--c) 38%, transparent), inset 0 1px 0 #fff, inset 0 -2px 0 color-mix(in srgb, var(--c) 40%, transparent);
+  transition: transform .18s, box-shadow .18s;
+}
+.btn::after {
+  content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: -60%; width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .8), transparent); transform: skewX(-20deg); transition: left .55s ease;
+}
+.btn small { font-weight: 400; font-size: 13px; opacity: .85; }
+.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 30px color-mix(in srgb, var(--c) 48%, transparent), inset 0 1px 0 #fff, inset 0 -2px 0 color-mix(in srgb, var(--c) 40%, transparent); }
+.btn:hover:not(:disabled)::after { left: 120%; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-green { --c: #5fd6a4; }
+.btn-gold { --c: #ffc968; }
+.btn-red { --c: #ff8fa0; }
+.btn-blue { --c: #7fb2ff; }
+.btn-sm { min-height: 42px; padding: 0 16px; font-size: 16px; }
+
+.stack { display: grid; gap: 16px; width: min(420px, 100%); }
+.stack .btn, .box { width: 100%; min-height: 76px; }
+.box {
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid currentColor; border-radius: 20px; background: var(--surface);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 14px 36px rgba(58, 102, 214, .18), inset 0 1px 0 #fff;
+  font: 700 32px/1 var(--font-num);
+}
+.note { margin: 22px 0 0; max-width: 420px; color: var(--gold); line-height: 1.6; text-wrap: balance; }
+
+/* แถบบน: ซ้าย–กลาง–ขวา สมมาตร */
+.bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 8px 0; flex: none; }
+.bar-right { justify-self: end; }
+.chip { display: inline-block; padding: 5px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-line); color: var(--muted); font-size: 13px; box-shadow: 0 4px 14px rgba(58, 102, 214, .1); }
+.score {
+  min-width: 190px; padding: 6px 24px; text-align: center;
+  border: 2px solid currentColor; border-radius: 999px; background: var(--surface);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 8px 24px rgba(58, 102, 214, .16), inset 0 1px 0 #fff;
+  font: 700 30px/1.2 var(--font-num); letter-spacing: 1px;
+}
+.score.pop { animation: pop .3s ease; }
+@keyframes pop { 40% { transform: scale(1.12); } }
+[data-level="high"] { color: var(--green); }
+[data-level="mid"] { color: var(--gold); }
+[data-level="low"] { color: var(--red); }
+
+/* หน้าเล่น: จัดให้พอดีจอเดียว (หัว / กระดาน / ส่วนตอบ) ไม่ต้องเลื่อน */
+#screen-play { display: flex; flex-direction: column; height: calc(100vh - var(--topbar-h)); height: calc(100dvh - var(--topbar-h)); padding-bottom: 12px; }
+.board-wrap {
+  flex: 1 1 0; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  container-type: size;
+}
+
+/* กระดาน: ภาพ 16:9 ขยายให้ใหญ่ที่สุดเท่าที่พื้นที่ว่างเหลือ */
+.board {
+  position: relative; flex: none; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; container-type: inline-size;
+  border: 6px solid rgba(255, 255, 255, .96); border-radius: 22px; background: #dfe8f7;
+  box-shadow: 0 0 0 1px rgba(58, 102, 214, .28), 0 0 0 9px rgba(255, 255, 255, .42), 0 26px 60px rgba(58, 102, 214, .3);
+}
+@supports (width: 1cqw) {
+  .board { width: min(100cqw, 100cqh * 16 / 9); }
+}
+.board img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+#img-full { transform-origin: 0 0; will-change: transform; }
+.grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--rows), 1fr); }
+
+/* แผ่นป้ายที่ปิดอยู่ต้องทึบ 100% ตลอดเวลา
+   - มีสีพื้นทึบรองใต้ลายไล่สี (กันภาพหลุดแม้ลายยังไม่ถูกวาด)
+   - ตอน hover เปลี่ยนแค่ลาย ไม่ใช้ transition กับพื้นหลัง (เดิม transition ทำให้ลายหายชั่วขณะแล้วเห็นภาพข้างใต้แวบเดียว) */
+.tile {
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; border: 1px solid rgba(255, 255, 255, .85); border-radius: 0;
+  color: rgba(40, 72, 150, .62);
+  font-family: var(--font-num); font-weight: 600; line-height: 1; user-select: none;
+  font-size: max(12px, calc(100cqw / var(--cols) * .34));      /* เลขบนแผ่น: สเกลตามขนาดแผ่น */
+  background-color: #c9d9f4;
+  background-image: linear-gradient(115deg, rgba(255, 255, 255, .6) 0 22%, transparent 22%), linear-gradient(145deg, #e9f1fe, #bccff0);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(58, 102, 214, .14);
+  cursor: pointer;
+  transition: opacity .35s ease, box-shadow .15s;
+}
+.tile:hover:not(.open) {
+  color: var(--accent);
+  background-image: linear-gradient(115deg, rgba(255, 255, 255, .85) 0 30%, transparent 30%), linear-gradient(145deg, #ffffff, #d4e3fb);
+  box-shadow: inset 0 0 0 2px var(--accent), 0 0 18px rgba(58, 102, 214, .35);
+}
+.tile.open { opacity: 0; pointer-events: none; }
+/* ยังไม่เปิดแผ่นไหนเลย = ไม่วาดภาพโจทย์เลยแม้แต่พิกเซลเดียว (กันรอยรั่วที่ขอบ/มุมโค้ง) */
+.board:not(.started) #img-main { visibility: hidden; }
+/* ตอนเฉลย: แต่ละแผ่นค่อยๆ จางหายอย่างนุ่มนวล */
+.board.sweeping .tile { transition: opacity var(--fade, 900ms) ease-in-out; }
+
+/* ส่วนล่าง: ช่องตอบ / ผลเฉลย อยู่ในพื้นที่เดียวกัน ความสูงคงที่ กระดานจึงไม่กระโดด */
+.footer { flex: none; display: flex; flex-direction: column; justify-content: flex-start; min-height: 98px; padding-top: 12px; }
+
+/* ช่องตอบ: กลางจอ ปุ่มทายอยู่ขวา สูงเท่ากัน */
+.answer-row { display: flex; justify-content: center; align-items: flex-start; gap: 12px; }
+.combo { position: relative; flex: 1 1 auto; max-width: 440px; }
+#guess {
+  width: 100%; height: 52px; padding: 0 14px; text-align: center;
+  border: 2px solid rgba(255, 255, 255, .95); border-radius: 16px; background: var(--surface); color: var(--text); font-size: 18px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 8px 22px rgba(58, 102, 214, .16), inset 0 1px 0 #fff;
+}
+#guess:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 4px rgba(58, 102, 214, .2), 0 8px 22px rgba(58, 102, 214, .16); }
+#guess::placeholder { color: #8a9bbb; }
+#guess.shake { animation: shake .3s; border-color: var(--red); }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+#guess-btn { height: 52px; min-width: 110px; }
+
+.suggest {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20;
+  max-height: 260px; margin: 0; padding: 6px; overflow-y: auto; list-style: none;
+  border: 1px solid #fff; border-radius: 16px; background: rgba(255, 255, 255, .985); box-shadow: 0 16px 38px rgba(40, 70, 140, .28);
+}
+.suggest.up { top: auto; bottom: calc(100% + 6px); }
+.suggest li { padding: 10px 14px; border-radius: 8px; text-align: center; cursor: pointer; }
+.suggest li[aria-selected="true"], .suggest li:hover { background: rgba(58, 102, 214, .13); color: var(--accent); }
+.suggest li.tried { opacity: .4; text-decoration: line-through; pointer-events: none; }
+
+.result-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 20px; min-height: 52px; }
+.result-row .btn { min-width: 170px; }
+.result-text { margin: 0; text-align: center; font-size: clamp(18px, 2.6vw, 26px); font-weight: 600; }
+.result-text.ok { color: var(--green); }
+.result-text.bad { color: var(--red); }
+.hint { min-height: 22px; margin: 6px 0 0; padding: 0 56px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.hint.err { color: var(--red); }
+
+/* กล่องยืนยัน */
+dialog {
+  width: min(380px, calc(100% - 32px)); padding: 26px 24px; text-align: center;
+  border: 1px solid #fff; border-radius: 26px; background: rgba(255, 255, 255, .86); color: var(--text);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 30px 70px rgba(40, 70, 140, .35), inset 0 1px 0 #fff;
+}
+dialog::backdrop { background: rgba(60, 85, 140, .38); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.dlg-title { margin: 0; font-size: 22px; font-weight: 600; }
+.dlg-sub { min-height: 24px; margin: 8px 0 22px; color: var(--muted); }
+.dlg-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }   /* ปุ่มเดียว (ซ่อนอีกปุ่ม) ก็เต็มแถว */
+#gameover { box-shadow: 0 30px 70px rgba(208, 68, 90, .3), inset 0 0 0 2px rgba(208, 68, 90, .55); }
+#gameover .dlg-title { font: italic 700 clamp(38px, 9vw, 54px)/1.1 var(--font-script); color: var(--red); letter-spacing: 1px; }
+#gameover .go-answer { margin: 6px 0 4px; font-size: clamp(18px, 4.6vw, 22px); font-weight: 600; color: var(--gold); line-height: 1.4; overflow-wrap: anywhere; }
+#gameover .dlg-sub { margin-bottom: 24px; }
+#gameover[open] { animation: dlg-in .25s ease; }
+@keyframes dlg-in { from { opacity: 0; transform: scale(.94); } }
+
+/* ---------- ประวัติการเล่น ----------
+   ปุ่มเล็กมุมขวาล่าง + แท็บเลื่อนเข้าจากขอบขวา
+   เปิดแท็บแล้ว body จะถูกดันเข้า (padding-right) เท่าที่จำเป็น กระดานจึงไม่ถูกทับ — จอกว้างพอก็ไม่ต้องดันเลย */
+:root { --hist-w: 288px; --hist-gap: 12px; --hist-reserve: calc(var(--hist-w) + var(--hist-gap) * 2); }
+body { transition: padding-right .28s ease; }
+body.hist-open {
+  padding-right: max(0px, min(calc(var(--hist-reserve) - 16px), calc(1200px + 2 * var(--hist-reserve) - 100vw)));
+}
+
+.hist-toggle {
+  position: fixed; z-index: 31; right: var(--hist-gap); bottom: var(--hist-gap);
+  display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px 0 12px;
+  border: 1px solid #fff; border-radius: 999px; background: var(--surface); color: var(--text);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: 0 8px 22px rgba(58, 102, 214, .25);
+  transition: color .15s, border-color .15s;
+}
+.hist-toggle:hover, .hist-toggle[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.hist-count {
+  min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff;
+  font: 700 13px/20px var(--font-num); text-align: center;
+}
+.hist-toggle:focus-visible, .hist-close:focus-visible, .hist-list:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.hist-panel {
+  position: fixed; z-index: 30; top: calc(var(--topbar-h) + 8px); right: var(--hist-gap); bottom: 64px;
+  width: var(--hist-w); display: flex; flex-direction: column;
+  border: 1px solid #fff; border-radius: 22px; background: rgba(255, 255, 255, .88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 18px 44px rgba(40, 70, 140, .3);
+  transform: translateX(calc(100% + var(--hist-gap) * 2)); visibility: hidden;
+  transition: transform .28s ease, visibility 0s linear .28s;
+}
+body.hist-open .hist-panel { transform: none; visibility: visible; transition: transform .28s ease, visibility 0s; }
+
+.hist-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 14px 10px 10px 16px; border-bottom: 1px solid var(--line); }
+.hist-title { margin: 0; font-size: 16px; font-weight: 600; }
+.hist-sub { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.hist-close {
+  flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent;
+  color: var(--muted); font-size: 24px; line-height: 1; cursor: pointer;
+}
+.hist-close:hover { color: var(--accent); background: rgba(58, 102, 214, .1); }
+
+.hist-empty { margin: 0; padding: 28px 16px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.hist-list {
+  flex: 1 1 auto; min-height: 0; margin: 0; padding: 12px; list-style: none; overflow-y: auto;
+  display: grid; gap: 8px; align-content: start;
+  scrollbar-width: thin; scrollbar-color: rgba(58, 102, 214, .3) transparent;
+}
+.hist-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; background: rgba(58, 102, 214, .06); }
+.hist-thumb {
+  flex: none; width: 104px; aspect-ratio: 16 / 9; object-fit: cover;
+  border: 1px solid #fff; border-radius: 10px; background: #dfe8f7; user-select: none; -webkit-user-drag: none;
+}
+.hist-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.hist-q { color: var(--muted); font-size: 12px; }
+.hist-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.hist-score { font: 700 22px/1.15 var(--font-num); letter-spacing: .5px; }
+
+/* ปุ่มล้างความคืบหน้า ท้ายแท็บประวัติ (กดแล้วขึ้นกล่องเตือนแดง–ดำ จาก danger-dialog.css) */
+.hist-reset {
+  flex: none; margin: 2px 12px 12px; padding: 9px 12px; border-radius: 12px;
+  border: 1px solid rgba(208, 68, 90, .55); background: rgba(208, 68, 90, .08); color: var(--red);
+  font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background .15s, border-color .15s;
+}
+.hist-reset:hover { background: rgba(208, 68, 90, .16); border-color: var(--red); }
+.hist-reset:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+/* จอแคบ: แท็บทับหน้าจอแทนการดัน (กระดานจะเล็กเกินไปถ้าดัน) */
+@media (max-width: 700px) {
+  :root { --hist-w: min(288px, 86vw); }
+  body.hist-open { padding-right: 0; }
+}
+
+@media (max-width: 640px) {
+  #screen-play { padding-bottom: 8px; }
+  .footer { padding-top: 8px; min-height: 90px; }
+  .bar { gap: 8px; }
+  .score { min-width: 108px; padding: 4px 12px; font-size: 22px; }
+  .chip { font-size: 12px; line-height: 1.35; }
+  .btn-sm { padding: 0 10px; font-size: 13px; white-space: nowrap; }
+  #guess-btn { min-width: 84px; }
+  #guess, #guess-btn { height: 46px; }
+  .result-row .btn { min-width: 140px; min-height: 46px; }
+  .tile { border-width: .5px; }
+}
+@media (max-height: 560px) {
+  :root { --topbar-h: 46px; }
+  .bar { padding: 4px 0; }
+  .score { padding: 2px 18px; font-size: 24px; }
+  .btn-sm { min-height: 36px; }
+  .footer { padding-top: 6px; min-height: 76px; }
+  #guess, #guess-btn, .result-row .btn { height: 42px; min-height: 42px; }
+  .hint { min-height: 18px; margin-top: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* ยกเว้นกระดาน: จังหวะการเปิดแผ่น/ซูมตอนเฉลยเป็นส่วนของเกม ต้องช้าตามที่ตั้งไว้เสมอ */
+  *:not(.board, .board *), *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+.rec { position: absolute; top: 6px; right: 14px; padding: 0 10px; border-radius: 999px; background: #d92d4a; color: #fff; font-size: 12px; font-weight: 600; line-height: 20px; }
+.stack .btn .rec { animation: rec 1.2s ease-in-out infinite !important; }
+@keyframes rec { 50% { opacity: .15; } }
+/* ปุ่ม "รายละเอียด": สีเขียว กระพริบช้าๆ (รอบละ 2.6 วิ จางลงแค่ครึ่งเดียว) ไม่รบกวนการเล่น
+   ถี่น้อยกว่าป้าย "แนะนำ" (1.2 วิ) · หยุดกระพริบตอนเลื่อนเมาส์/โฟกัส/เปิดแผงอยู่ · ตั้งใจให้กระพริบเสมอ แม้เครื่องเปิด "ลดการเคลื่อนไหว"
+   (button.info-btn + !important ชนะกฎลดการเคลื่อนไหวด้านบน) */
+button.info-btn {
+  display: block; margin: 0; padding: 5px 14px; border-radius: 999px; border: 1px solid #fff;
+  background: linear-gradient(180deg, #9cecc9, #5fd6a4); color: #0e3a29; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(95, 214, 164, .5), inset 0 1px 0 rgba(255, 255, 255, .7);
+  animation: infoBlink 2.6s ease-in-out infinite !important;
+}
+button.info-btn:hover, button.info-btn:focus-visible, button.info-btn[aria-expanded="true"] { animation: none !important; opacity: 1; }
+@keyframes infoBlink { 50% { opacity: .45; } }
+body { transition: padding .28s ease; }
+.hist-panel.info-panel, body.hist-open .hist-panel.info-panel { right: auto; left: var(--hist-gap); bottom: var(--hist-gap); transform: translateX(calc(-100% - 24px)); visibility: hidden; }
+body.info-open .hist-panel.info-panel { transform: none; visibility: visible; transition: transform .28s ease, visibility 0s; }
+body.info-open { padding-left: max(0px, min(calc(var(--hist-reserve) - 16px), calc(1200px + 2 * var(--hist-reserve) - 100vw))); }
+.info-body { overflow-y: auto; padding: 0 16px 16px; font-size: 13px; line-height: 1.6; }
+.info-body h3 { font-size: 14px; margin: 14px 0 4px; }
+.info-body h4 { font-size: 13px; margin: 8px 0 2px; }
+.info-body ul { margin: 0; padding-left: 18px; }
+@media (max-width: 700px) { body.info-open { padding-left: 0; } }
